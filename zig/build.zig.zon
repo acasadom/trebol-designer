@@ -1,0 +1,10 @@
+.{
+    .name = .trebol_designer,
+    .version = "0.7.0",
+    .fingerprint = 0xf4d9598f8709fc98,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .trebol_desktop = .{ .path = "../../trebol-desktop" },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+}
