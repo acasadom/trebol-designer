@@ -1,6 +1,6 @@
 // The designer's window on the project: lists its .trb files, reads one and writes one back.
 // `trebol dev --api` calls handleApi for every request; the project folder comes in
-// TREBOL_DEV_PROJECT. Only this machine reaches the server, and only a page of the designer
+// TREBOL_DESIGNER_PROJECT. Only this machine reaches the server, and only a page of the designer
 // itself may ask: the Host must be a local name (no DNS rebinding) and requests carry the
 // X-Trebol-Dev header, which a page of another site cannot send without the server agreeing.
 
@@ -15,7 +15,7 @@ const MOST = 4 * 1024 * 1024;
 
 /** The project folder. */
 export function projectRoot() {
-  return resolve(process.env.TREBOL_DEV_PROJECT ?? '.');
+  return resolve(process.env.TREBOL_DESIGNER_PROJECT ?? '.');
 }
 
 /** Whether a request comes from a page of the designer. */

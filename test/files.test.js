@@ -8,7 +8,7 @@ import { fileOf, handleApi, listFiles, trusted, versionOf } from '../server/file
 import { readdirSync } from 'node:fs';
 
 function project() {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'trebol-dev-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'trebol-designer-')));
   mkdirSync(join(root, 'screens'));
   mkdirSync(join(root, 'node_modules', 'x'), { recursive: true });
   mkdirSync(join(root, '.git'));
@@ -28,7 +28,7 @@ const local = { host: 'localhost:5180', 'x-trebol-dev': '1' };
 
 /** A request and a response good enough for handleApi. */
 async function ask(root, method, path, { headers = local, body = '' } = {}) {
-  process.env.TREBOL_DEV_PROJECT = root;
+  process.env.TREBOL_DESIGNER_PROJECT = root;
   const req = Object.assign(Readable.from(body === '' ? [] : [Buffer.from(body)]), { method, headers });
   const res = { status: 0, body: '', headers: {}, writeHead(s, h) { this.status = s; this.headers = h ?? {}; }, end(b) { this.body = String(b ?? ''); } };
   const answered = await handleApi(req, res, new URL(path, 'http://localhost:5180'));

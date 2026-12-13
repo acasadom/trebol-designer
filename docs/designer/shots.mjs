@@ -1,7 +1,7 @@
 // node docs/designer/shots.mjs [name...]: takes the screenshots of the designer's tutorial again, into
 // docs/designer/img. Run the designer first on an empty folder named cog-and-chain (its app.trb is rewritten
 // for each shot) and pass it as DIR:
-//   node bin/trebol-dev.js /tmp/cog-and-chain --port 5342 &  DIR=/tmp/cog-and-chain node docs/designer/shots.mjs
+//   node bin/trebol-designer.js /tmp/cog-and-chain --port 5342 &  DIR=/tmp/cog-and-chain node docs/designer/shots.mjs
 // Needs Google Chrome; set CHROME to
 // its path when it is not the macOS one, PORT when the designer runs on another port.
 import { spawn } from 'node:child_process';

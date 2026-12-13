@@ -6,7 +6,7 @@ Trebol [
 ; A file left with changes keeps them in changes until it is opened again, saved or discarded.
 
 read-files: function [] [
-    ; the listing is asked for next to the page: under trebol-dev the server answers it with the
+    ; the listing is asked for next to the page: under trebol-designer the server answers it with the
     ; project; on a web page (the demo trebol build made) it is the file api/files.json, which says
     ; demo, so the page asks for nothing that is not there. With neither: the demo project too,
     ; saved by downloading

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// trebol-dev [folder] [--port n]: the designer for the Trebol project in the folder (the current
+// trebol-designer [folder] [--port n]: the designer for the Trebol project in the folder (the current
 // one by default), in the browser. It runs Trebol's own dev server on the designer's app, with
 // the file API of server/files.js, and leaves it running until Ctrl+C.
 
@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = 'usage: trebol-dev [folder] [--port n]';
+const USAGE = 'usage: trebol-designer [folder] [--port n]';
 const here = dirname(dirname(fileURLToPath(import.meta.url)));
 
 let folder;
@@ -28,7 +28,7 @@ for (let i = 0; i < args.length; i++) {
 }
 const project = resolve(folder ?? '.');
 if (!existsSync(project)) {
-  console.error(`trebol-dev: no folder ${project}`);
+  console.error(`trebol-designer: no folder ${project}`);
   process.exit(1);
 }
 
@@ -37,7 +37,7 @@ function trebolRoot() {
   let dir = dirname(fileURLToPath(import.meta.resolve('trebol/core')));
   while (!existsSync(join(dir, 'package.json')) || JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).name !== 'trebol') {
     const up = dirname(dir);
-    if (up === dir) throw new Error('trebol-dev: cannot find the trebol package');
+    if (up === dir) throw new Error('trebol-designer: cannot find the trebol package');
     dir = up;
   }
   return dir;
@@ -48,8 +48,8 @@ const trebol = trebolRoot();
 const cli = existsSync(join(trebol, 'tools', 'cli.ts')) ? join(trebol, 'tools', 'cli.ts') : join(trebol, 'dist', 'cli.js');
 const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', cli, 'dev', join(here, 'app'), '--port', port, '--api', join(here, 'server', 'files.js')], {
   stdio: 'inherit',
-  env: { ...process.env, TREBOL_DEV_PROJECT: project },
+  env: { ...process.env, TREBOL_DESIGNER_PROJECT: project },
 });
-console.log(`trebol-dev: designing ${project}`);
+console.log(`trebol-designer: designing ${project}`);
 child.on('exit', code => process.exit(code ?? 0));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => child.kill(s));

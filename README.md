@@ -1,12 +1,12 @@
-# trebol-dev
+# trebol-designer
 
 The visual designer for [Trebol](https://trebol-lang.com/). It opens the screens of a Trebol project, lets you
 change them by hand or with the mouse, and writes the code back: only what you changed, with your comments,
 spacing and order kept as you wrote them.
 
 ```sh
-npx trebol-dev            # the project in this folder
-npx trebol-dev my-app     # or in another one
+npx trebol-designer            # the project in this folder
+npx trebol-designer my-app     # or in another one
 ```
 
 It opens on <http://localhost:5180/> (`--port` picks another). Only this machine reaches it.
