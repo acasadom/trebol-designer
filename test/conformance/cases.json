@@ -1,0 +1,221 @@
+{
+  "about": "The designer's file API, as every backend (server/api.js, python/trebol_designer/files.py, zig/src/api.zig) must answer it. See README.md here.",
+  "folder": "shop",
+  "project": {
+    "app.trb": "Trebol []\nview [text \"a\"]\n",
+    "screens/home.trb": "Trebol []\n",
+    "notes.txt": "x",
+    "dist/built.trb": "built",
+    ".git/y.trb": "y",
+    ".hidden.trb": "hidden",
+    "node_modules/x/x.trb": "x",
+    "node_modules/x/package.json": "{\"name\": \"x\", \"trebol\": \"./x.trb\"}",
+    "node_modules/x/.hidden/a.trb": "a",
+    "node_modules/@s/y/package.json": "{\"name\": \"@s/y\", \"trebol\": \"lib/y.trb\"}",
+    "node_modules/@s/y/lib/y.trb": "y",
+    "node_modules/plain/package.json": "{\"name\": \"plain\"}",
+    "node_modules/broken/package.json": "{not json"
+  },
+  "outside": {
+    "secret.trb": "secret"
+  },
+  "links": {
+    "link.trb": "secret.trb",
+    "away": ""
+  },
+  "headers": {
+    "host": "designer",
+    "x-trebol-dev": "1"
+  },
+  "cases": [
+    {
+      "name": "lists the .trb files, never hidden, skipped, linked out or other ones",
+      "request": { "method": "GET", "path": "/api/files.json" },
+      "status": 200,
+      "headers": { "content-type": "application/json", "cache-control": "no-store" },
+      "json": { "name": "shop", "files": ["app.trb", "screens/home.trb"] }
+    },
+    {
+      "name": "the list is only read",
+      "request": { "method": "POST", "path": "/api/files.json" },
+      "status": 405,
+      "body": "GET only"
+    },
+    {
+      "name": "reads a file, its version as the ETag",
+      "request": { "method": "GET", "path": "/api/file", "query": "path=app.trb" },
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store",
+        "etag": "\"01c023036dbf5d975e7368cfd3088682586143d6fe1e1befe0ecab14ea6f7394\""
+      },
+      "body": "Trebol []\nview [text \"a\"]\n"
+    },
+    {
+      "name": "the query is decoded",
+      "request": { "method": "GET", "path": "/api/file", "query": "path=screens%2Fhome.trb&other=1" },
+      "status": 200,
+      "body": "Trebol []\n"
+    },
+    {
+      "name": "a file that is not there",
+      "request": { "method": "GET", "path": "/api/file", "query": "path=gone.trb" },
+      "status": 404,
+      "body": "No such file."
+    },
+    {
+      "name": "a file that is not UTF-8 is not read",
+      "setup": { "bad.trb": { "base64": "/w==" } },
+      "request": { "method": "GET", "path": "/api/file", "query": "path=bad.trb" },
+      "status": 400,
+      "body": "Not UTF-8 text."
+    },
+    { "name": "no path", "request": { "method": "GET", "path": "/api/file" }, "status": 400, "body": "Not a .trb file of the project." },
+    { "name": "an empty path", "request": { "method": "GET", "path": "/api/file", "query": "path=" }, "status": 400, "body": "Not a .trb file of the project." },
+    { "name": "a path up and out", "request": { "method": "GET", "path": "/api/file", "query": "path=..%2Fx.trb" }, "status": 400 },
+    { "name": "a path from the root", "request": { "method": "GET", "path": "/api/file", "query": "path=%2Fetc%2Fx.trb" }, "status": 400 },
+    { "name": "not a .trb file", "request": { "method": "GET", "path": "/api/file", "query": "path=notes.txt" }, "status": 400 },
+    { "name": "a hidden folder", "request": { "method": "GET", "path": "/api/file", "query": "path=.git%2Fy.trb" }, "status": 400 },
+    { "name": "a hidden file", "request": { "method": "GET", "path": "/api/file", "query": "path=.hidden.trb" }, "status": 400 },
+    { "name": "a skipped folder", "request": { "method": "GET", "path": "/api/file", "query": "path=dist%2Fbuilt.trb" }, "status": 400 },
+    { "name": "an empty part", "request": { "method": "GET", "path": "/api/file", "query": "path=screens%2F%2Fhome.trb" }, "status": 400 },
+    { "name": "a link to a file outside", "links": true, "request": { "method": "GET", "path": "/api/file", "query": "path=link.trb" }, "status": 400 },
+    { "name": "a file in a linked folder outside", "links": true, "request": { "method": "GET", "path": "/api/file", "query": "path=away%2Fsecret.trb" }, "status": 400 },
+    {
+      "name": "writes a file whole",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=screens%2Fhome.trb", "body": "Trebol [] ; é\n" },
+      "status": 200,
+      "headers": { "etag": "\"b6ce165045a784d86910f34a207060801717723180ce5ff946c11ef0169c5fc1\"" },
+      "body": "Saved.",
+      "files": { "screens/home.trb": "Trebol [] ; é\n" }
+    },
+    {
+      "name": "writes a new file",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=new.trb", "body": "new" },
+      "status": 200,
+      "files": { "new.trb": "new" }
+    },
+    {
+      "name": "never makes a folder",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=nowhere%2Fa.trb", "body": "x" },
+      "status": 400,
+      "files": { "nowhere/a.trb": null }
+    },
+    {
+      "name": "a save whose base is not the file's version is refused, the version now as the ETag",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=app.trb&base=afacfe94533f14510f6af67f67543c673541fa7d42218a05fe08eaba7692a9fc", "body": "mine" },
+      "status": 412,
+      "headers": { "etag": "\"01c023036dbf5d975e7368cfd3088682586143d6fe1e1befe0ecab14ea6f7394\"" },
+      "body": "The file changed since it was read.",
+      "files": { "app.trb": "Trebol []\nview [text \"a\"]\n" }
+    },
+    {
+      "name": "the base is the version in any case, around spaces",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=app.trb&base=+01C023036DBF5D975E7368CFD3088682586143D6FE1E1BEFE0ECAB14EA6F7394+", "body": "mine" },
+      "status": 200,
+      "headers": { "etag": "\"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff\"" },
+      "files": { "app.trb": "mine" }
+    },
+    {
+      "name": "an empty base is no base",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=app.trb&base=", "body": "mine" },
+      "status": 200,
+      "files": { "app.trb": "mine" }
+    },
+    {
+      "name": "a file gone since it was read is a conflict",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=new.trb&base=afacfe94533f14510f6af67f67543c673541fa7d42218a05fe08eaba7692a9fc", "body": "x" },
+      "status": 412,
+      "body": "The file is gone.",
+      "files": { "new.trb": null }
+    },
+    {
+      "name": "a body that is not UTF-8 is not written",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=app.trb", "body": { "base64": "YfJi" } },
+      "status": 400,
+      "body": "Not UTF-8 text.",
+      "files": { "app.trb": "Trebol []\nview [text \"a\"]\n" }
+    },
+    {
+      "name": "a body over 4 MiB is not written",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=app.trb", "body": { "repeat": "a", "times": 4194305 } },
+      "status": 413,
+      "body": "Too big.",
+      "files": { "app.trb": "Trebol []\nview [text \"a\"]\n" }
+    },
+    {
+      "name": "a body of 4 MiB is written",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=new.trb", "body": { "repeat": "a", "times": 4194304 } },
+      "status": 200
+    },
+    {
+      "name": "a file is only read or written",
+      "request": { "method": "DELETE", "path": "/api/file", "query": "path=app.trb" },
+      "status": 405,
+      "body": "GET or PUT only",
+      "files": { "app.trb": "Trebol []\nview [text \"a\"]\n" }
+    },
+    {
+      "name": "reads a package's file",
+      "request": { "method": "GET", "path": "/api/file", "query": "path=node_modules%2Fx%2Fx.trb" },
+      "status": 200,
+      "headers": { "etag": "\"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\"" },
+      "body": "x"
+    },
+    {
+      "name": "never writes a package's file",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=node_modules%2Fx%2Fx.trb", "body": "changed" },
+      "status": 400,
+      "files": { "node_modules/x/x.trb": "x" }
+    },
+    { "name": "a package path up and out", "request": { "method": "GET", "path": "/api/file", "query": "path=node_modules%2Fx%2F..%2F..%2Faway%2Fsecret.trb" }, "status": 400 },
+    { "name": "a hidden folder of a package", "request": { "method": "GET", "path": "/api/file", "query": "path=node_modules%2Fx%2F.hidden%2Fa.trb" }, "status": 400 },
+    { "name": "a file beside the packages", "request": { "method": "GET", "path": "/api/file", "query": "path=node_modules%2Fx.trb" }, "status": 400 },
+    { "name": "a package inside a package", "request": { "method": "GET", "path": "/api/file", "query": "path=node_modules%2Fx%2Fnode_modules%2Fz.trb" }, "status": 400 },
+    {
+      "name": "where a package's Trebol module is",
+      "request": { "method": "GET", "path": "/api/package", "query": "name=x" },
+      "status": 200,
+      "headers": { "content-type": "application/json", "cache-control": "no-store" },
+      "json": { "path": "node_modules/x/x.trb" }
+    },
+    {
+      "name": "a scoped package",
+      "request": { "method": "GET", "path": "/api/package", "query": "name=%40s%2Fy" },
+      "status": 200,
+      "json": { "path": "node_modules/@s/y/lib/y.trb" }
+    },
+    { "name": "a package with no Trebol module", "request": { "method": "GET", "path": "/api/package", "query": "name=plain" }, "status": 200, "json": { "path": "" } },
+    { "name": "a package that is not there", "request": { "method": "GET", "path": "/api/package", "query": "name=missing" }, "status": 200, "json": { "path": "" } },
+    { "name": "a package whose package.json is broken", "request": { "method": "GET", "path": "/api/package", "query": "name=broken" }, "status": 200, "json": { "path": "" } },
+    { "name": "not a package name: up", "request": { "method": "GET", "path": "/api/package", "query": "name=..%2Fx" }, "status": 200, "json": { "path": "" } },
+    { "name": "not a package name: a space", "request": { "method": "GET", "path": "/api/package", "query": "name=a+b" }, "status": 200, "json": { "path": "" } },
+    { "name": "no package name", "request": { "method": "GET", "path": "/api/package" }, "status": 200, "json": { "path": "" } },
+    { "name": "packages are only read", "request": { "method": "PUT", "path": "/api/package", "query": "name=x" }, "status": 405, "body": "GET only" },
+    {
+      "name": "a page that does not say it is the designer",
+      "request": { "method": "GET", "path": "/api/files.json", "headers": { "host": "designer" } },
+      "status": 403,
+      "body": "Only the designer may ask for the files of the project."
+    },
+    {
+      "name": "the designer's header must say 1",
+      "request": { "method": "GET", "path": "/api/file", "query": "path=app.trb", "headers": { "host": "designer", "x-trebol-dev": "yes" } },
+      "status": 403
+    },
+    {
+      "name": "a page of another origin",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=app.trb", "body": "x", "headers": { "host": "designer", "x-trebol-dev": "1", "origin": "https://evil.example" } },
+      "status": 403,
+      "files": { "app.trb": "Trebol []\nview [text \"a\"]\n" }
+    },
+    {
+      "name": "a page of the app's own origin",
+      "request": { "method": "GET", "path": "/api/package", "query": "name=x", "headers": { "host": "designer", "x-trebol-dev": "1", "origin": "trebol://designer" } },
+      "status": 200
+    },
+    { "name": "another path is not the designer's", "request": { "method": "GET", "path": "/other" }, "status": 404 },
+    { "name": "nor is a path below the API's", "request": { "method": "GET", "path": "/api/file/x" }, "status": 404 }
+  ]
+}
