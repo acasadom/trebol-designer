@@ -6,10 +6,10 @@ Trebol [
 ; A file left with changes keeps them in changes until it is opened again, saved or discarded.
 
 read-files: function [] [
-    ; the listing is asked for next to the page: under trebol-designer the server answers it with the
-    ; project; on a web page (the demo trebol build made) it is the file api/files.json, which says
-    ; demo, so the page asks for nothing that is not there. With neither: the demo project too,
-    ; saved by downloading
+    ; the listing is asked for next to the page: under trebol-designer the server (or the window)
+    ; answers it with the project; on trebol-lang.com it is the file api/files.json the site writes
+    ; beside the page, which says demo, so the page asks for nothing that is not there. With
+    ; neither: the demo project too, saved by downloading
     either any [error? r: try [api-get "api/files.json"]  r/demo] [
         set 'demo copy demo-files
         project-name/text: "demo: Save downloads the file"

@@ -30,6 +30,16 @@ It opens on <http://localhost:5180/>: open that address in a browser. `npx trebo
 another folder, and `--port 5190` picks another port. Only your own computer reaches it. It runs until you
 press Ctrl+C in the terminal.
 
+To have it in a window of its own instead, with no browser and no port, add `--window`. The window comes from
+[Trebol Desktop](../desktop/01-a-window.md), which you install once next to it:
+
+```sh
+npm install trebol-desktop
+npx trebol-designer --window
+```
+
+The window is the same designer, and it ends when you close it.
+
 ## The parts of the window
 
 ![The designer with the app.trb of Cog & Chain](img/window.png)
