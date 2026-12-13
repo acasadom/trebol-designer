@@ -71,6 +71,14 @@
       "status": 400,
       "body": "Not UTF-8 text."
     },
+    {
+      "name": "a file's byte order mark is part of its text",
+      "setup": { "bom.trb": { "base64": "77u/eA==" } },
+      "request": { "method": "GET", "path": "/api/file", "query": "path=bom.trb" },
+      "status": 200,
+      "headers": { "etag": "\"84144a41283d6dc344addf4e83189d83fdd656439675abf54e6f44ccb73b4eb6\"" },
+      "body": "\ufeffx"
+    },
     { "name": "no path", "request": { "method": "GET", "path": "/api/file" }, "status": 400, "body": "Not a .trb file of the project." },
     { "name": "an empty path", "request": { "method": "GET", "path": "/api/file", "query": "path=" }, "status": 400, "body": "Not a .trb file of the project." },
     { "name": "a path up and out", "request": { "method": "GET", "path": "/api/file", "query": "path=..%2Fx.trb" }, "status": 400 },
@@ -95,6 +103,13 @@
       "request": { "method": "PUT", "path": "/api/file", "query": "path=new.trb", "body": "new" },
       "status": 200,
       "files": { "new.trb": "new" }
+    },
+    {
+      "name": "a byte order mark is written as it came",
+      "request": { "method": "PUT", "path": "/api/file", "query": "path=new.trb", "body": { "base64": "77u/eA==" } },
+      "status": 200,
+      "headers": { "etag": "\"84144a41283d6dc344addf4e83189d83fdd656439675abf54e6f44ccb73b4eb6\"" },
+      "files": { "new.trb": { "base64": "77u/eA==" } }
     },
     {
       "name": "never makes a folder",
