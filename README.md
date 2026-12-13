@@ -14,6 +14,9 @@ It opens on <http://localhost:5180/> (`--port` picks another). Only this machine
 `--window` opens it in a native window instead, with no browser and no port: it needs
 [trebol-desktop](https://trebol-lang.com/docs/desktop/06-node.html) installed (`npm install trebol-desktop`).
 
+From Python, the same designer in a window: `pip install trebol-designer`, then `trebol-designer my-app`. That
+package is in `python/` (`python/sync-app.sh` copies `app/` into it before a build).
+
 New to it? [Design with the mouse](https://trebol-lang.com/docs/designer/01-the-window.html), the third tutorial of
 Trebol's documentation, builds the screens of a small shop with it, page by page. Its pages are written here, in
 `docs/designer/`, and Trebol's documentation takes them from here when it is built.
