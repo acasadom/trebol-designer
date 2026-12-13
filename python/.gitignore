@@ -1,0 +1,5 @@
+trebol_designer/app/
+build/
+dist/
+*.egg-info/
+__pycache__/

@@ -1,15 +1,21 @@
-# trebol-dev
+# trebol-designer
 
 The visual designer for [Trebol](https://trebol-lang.com/). It opens the screens of a Trebol project, lets you
 change them by hand or with the mouse, and writes the code back: only what you changed, with your comments,
 spacing and order kept as you wrote them.
 
 ```sh
-npx trebol-dev            # the project in this folder
-npx trebol-dev my-app     # or in another one
+npx trebol-designer            # the project in this folder
+npx trebol-designer my-app     # or in another one
 ```
 
 It opens on <http://localhost:5180/> (`--port` picks another). Only this machine reaches it.
+
+`--window` opens it in a native window instead, with no browser and no port: it needs
+[trebol-desktop](https://trebol-lang.com/docs/desktop/06-node.html) installed (`npm install trebol-desktop`).
+
+From Python, the same designer in a window: `pip install trebol-designer`, then `trebol-designer my-app`. That
+package is in `python/` (`python/sync-app.sh` copies `app/` into it before a build).
 
 New to it? [Design with the mouse](https://trebol-lang.com/docs/designer/01-the-window.html), the third tutorial of
 Trebol's documentation, builds the screens of a small shop with it, page by page. Its pages are written here, in

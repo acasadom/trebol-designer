@@ -4,11 +4,12 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { fileOf, handleApi, listFiles, trusted, versionOf } from '../server/files.js';
+import { fileOf, listFiles, versionOf } from '../server/files.js';
+import { handleApi, trusted } from '../server/api.js';
 import { readdirSync } from 'node:fs';
 
 function project() {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'trebol-dev-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'trebol-designer-')));
   mkdirSync(join(root, 'screens'));
   mkdirSync(join(root, 'node_modules', 'x'), { recursive: true });
   mkdirSync(join(root, '.git'));
@@ -28,7 +29,7 @@ const local = { host: 'localhost:5180', 'x-trebol-dev': '1' };
 
 /** A request and a response good enough for handleApi. */
 async function ask(root, method, path, { headers = local, body = '' } = {}) {
-  process.env.TREBOL_DEV_PROJECT = root;
+  process.env.TREBOL_DESIGNER_PROJECT = root;
   const req = Object.assign(Readable.from(body === '' ? [] : [Buffer.from(body)]), { method, headers });
   const res = { status: 0, body: '', headers: {}, writeHead(s, h) { this.status = s; this.headers = h ?? {}; }, end(b) { this.body = String(b ?? ''); } };
   const answered = await handleApi(req, res, new URL(path, 'http://localhost:5180'));
@@ -63,14 +64,14 @@ test('reads and writes a file', async () => {
 
 test('only a page of the designer may ask', async () => {
   const root = project();
-  assert.ok(trusted({ headers: local }));
-  assert.ok(trusted({ headers: { ...local, origin: 'http://localhost:5180' } }));
+  assert.ok(trusted(local, { server: true }));
+  assert.ok(trusted({ ...local, origin: 'http://localhost:5180' }, { server: true }));
   for (const headers of [
     { host: 'localhost:5180' },
     { host: 'evil.example:5180', 'x-trebol-dev': '1' },
     { ...local, origin: 'http://evil.example' },
   ]) {
-    assert.ok(!trusted({ headers }), JSON.stringify(headers));
+    assert.ok(!trusted(headers, { server: true }), JSON.stringify(headers));
     assert.equal((await ask(root, 'PUT', '/api/file?path=app.trb', { headers, body: 'x' })).status, 403);
   }
   assert.equal(readFileSync(join(root, 'app.trb'), 'utf8'), 'Trebol []\nview [text "a"]\n');

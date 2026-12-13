@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trebol-designer"
+version = "0.7.0"
+description = "The visual designer for Trebol, as a desktop app: lays out screens with the mouse and writes the Trebol code back."
+requires-python = ">=3.10"
+readme = "README.md"
+keywords = ["trebol", "rebol", "designer", "visual designer", "gui", "ui", "desktop", "form builder"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Desktop Environment",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: User Interfaces",
+]
+dependencies = ["trebol-desktop"]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Documentation = "https://trebol-lang.com/docs/designer/01-the-window.html"
+Homepage = "https://trebol-lang.com/"
+Source = "https://github.com/acasadom/trebol-designer"
+
+[project.scripts]
+trebol-designer = "trebol_designer:main"
+
+[tool.setuptools]
+packages = ["trebol_designer"]
+
+[tool.setuptools.package-data]
+trebol_designer = ["app/**/*"]

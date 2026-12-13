@@ -1,6 +1,6 @@
 Trebol [title: "The designer as a demo, on a page of trebol build" app: %app.trb]
 
-; on the web the listing is the static file app/api/files.json
+; on the web the listing is the static file api/files.json the site writes beside the page
 serve [GET "api/files.json" [#(demo: true)]]
 
 "the demo project"

@@ -1,0 +1,31 @@
+name: pypi
+
+# Publishes the trebol-designer wheel and sdist (python/) to PyPI, by hand: Actions, pypi, Run workflow.
+# The version is package.json's (python/sync-app.sh checks pyproject.toml has it). PyPI trusts this
+# workflow through Trusted Publishing: project trebol-designer, owner acasadom, repository
+# trebol-designer, workflow pypi.yml, environment pypi.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python/sync-app.sh
+      - run: python python/tests/test_files.py
+      - run: |
+          python -m pip install --quiet build twine
+          python -m build python --outdir dist
+          python -m twine check dist/*
+      - uses: pypa/gh-action-pypi-publish@v1.12.4

@@ -15,7 +15,7 @@ for (const name of readdirSync(PAGES).filter(n => n.endsWith('.md'))) {
   test(`docs: ${name}`, () => {
     const md = readFileSync(join(PAGES, name), 'utf8');
     const apps = [...md.matchAll(/```trebol-ui\n([\s\S]*?)```/g)].map(m => m[1]);
-    const dir = mkdtempSync(join(tmpdir(), 'trebol-dev-docs-'));
+    const dir = mkdtempSync(join(tmpdir(), 'trebol-designer-docs-'));
     apps.forEach((code, i) => {
       const file = join(dir, `${i + 1}.trb`);
       writeFileSync(file, code);

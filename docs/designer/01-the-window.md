@@ -5,7 +5,7 @@ again with the mouse, in **the designer**: you add faces from a menu, choose the
 they do, and see the screen as it will look while you work. Everything you do is written into `app.trb` as
 Trebol, the way a person would write it, so you can go on by hand at any moment, and the designer follows.
 
-The designer is a program of its own, `trebol-dev`, run with `npx` like Trebol: it needs nothing but the
+The designer is a program of its own, `trebol-designer`, run with `npx` like Trebol: it needs nothing but the
 `cog-and-chain` folder of the first tutorial.
 
 ## Opening the designer
@@ -23,12 +23,22 @@ view [
 and run the designer on the folder:
 
 ```sh
-npx trebol-dev
+npx trebol-designer
 ```
 
-It opens on <http://localhost:5180/>: open that address in a browser. `npx trebol-dev other-folder` designs
+It opens on <http://localhost:5180/>: open that address in a browser. `npx trebol-designer other-folder` designs
 another folder, and `--port 5190` picks another port. Only your own computer reaches it. It runs until you
 press Ctrl+C in the terminal.
+
+To have it in a window of its own instead, with no browser and no port, add `--window`. The window comes from
+[Trebol Desktop](../desktop/01-a-window.md), which you install once next to it:
+
+```sh
+npm install trebol-desktop
+npx trebol-designer --window
+```
+
+The window is the same designer, and it ends when you close it.
 
 ## The parts of the window
 
