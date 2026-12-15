@@ -127,8 +127,8 @@ NOT_TEXT = _NotText()
 def _read(path):
     """A file's text; None when it cannot be read, NOT_TEXT when it is not UTF-8."""
     try:
-        with open(path, encoding="utf-8", newline="") as f:
-            return f.read()
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            return f.read()  # utf-8-sig drops a byte order mark, as the page does
     except UnicodeDecodeError:
         return NOT_TEXT
     except OSError:
@@ -206,7 +206,7 @@ def make_app(project):
             if not m.get("more_body"):
                 break
         try:
-            text = body.decode("utf-8")
+            text = body.decode("utf-8-sig")  # a byte order mark is dropped
         except UnicodeDecodeError:
             return await reply(400, "Not UTF-8 text.")
         base = (query.get("base") or "").strip().lower() or None

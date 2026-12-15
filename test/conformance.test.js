@@ -54,7 +54,7 @@ for (const c of spec.cases) {
       body: r.body === undefined ? undefined : bytes(r.body),
     });
     const res = await fetchHandler(root)(request);
-    // the body as it is, a byte order mark included (text() would drop it)
+    // the body as it is: text() would hide a byte order mark the backend sent
     const body = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await res.arrayBuffer());
     assert.equal(res.status, c.status, body);
     for (const [k, v] of Object.entries(c.headers ?? {})) assert.equal(res.headers.get(k), v, k);

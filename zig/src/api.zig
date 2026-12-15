@@ -97,6 +97,7 @@ pub fn answer(arena: Allocator, io: Io, root: []const u8, r: Request) !?Response
     if (!std.mem.eql(u8, r.method, "PUT")) return text(405, "GET or PUT only");
     if (r.body.len > most) return text(413, "Too big.");
     if (!std.unicode.utf8ValidateSlice(r.body)) return text(400, "Not UTF-8 text.");
+    const body = noBom(r.body);
     // base names the version the designer read: when the file changed since, the edit made
     // outside is not lost, the designer is told and asks the person
     if (try param(arena, r.query, "base")) |given| {
@@ -111,9 +112,9 @@ pub fn answer(arena: Allocator, io: Io, root: []const u8, r: Request) !?Response
         };
     }
     // a folder or file it may not write (or a full disk) is said, the window goes on
-    writeWhole(io, target, r.body) catch |e|
+    writeWhole(io, target, body) catch |e|
         return text(500, try std.fmt.allocPrint(arena, "Cannot write the file: {s}.", .{@errorName(e)}));
-    return .{ .status = 200, .etag = versionOf(r.body), .body = "Saved." };
+    return .{ .status = 200, .etag = versionOf(body), .body = "Saved." };
 }
 
 /// The first value of `key` in a query string (application/x-www-form-urlencoded), decoded.
@@ -285,7 +286,12 @@ fn readText(arena: Allocator, io: Io, path: []const u8) !Read {
         error.OutOfMemory => return e,
         else => return .missing,
     };
-    return if (std.unicode.utf8ValidateSlice(bytes)) .{ .text = bytes } else .not_text;
+    return if (std.unicode.utf8ValidateSlice(bytes)) .{ .text = noBom(bytes) } else .not_text;
+}
+
+/// Text without a leading byte order mark: the page never sees one (fetch text() drops it).
+fn noBom(bytes: []const u8) []const u8 {
+    return if (std.mem.startsWith(u8, bytes, "\xEF\xBB\xBF")) bytes[3..] else bytes;
 }
 
 /// Writes bytes to path all at once: into a file beside it, then renamed over it, so a reader

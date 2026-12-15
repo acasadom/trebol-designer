@@ -44,8 +44,8 @@ const text = (status, body, more = {}) => ({ status, headers: { 'content-type': 
 const json = value => ({ status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(value) });
 const etag = t => ({ etag: `"${versionOf(t)}"` });
 
-// ignoreBOM: a byte order mark is part of the text, read and written back as it is
-const fatal = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+// a byte order mark is dropped, on reading and on saving: the page never sees one (fetch text() drops it)
+const fatal = new TextDecoder('utf-8', { fatal: true });
 
 /** A file's text; null when it is not there, false when it is not UTF-8. */
 async function readText(file) {
