@@ -138,6 +138,7 @@ test "every case of test/conformance" {
         const name = c.object.get("name").?.string;
         const outcome = run(case_arena.allocator(), io, spec, c.object) catch |e| {
             std.debug.print("FAIL {s}: {s}\n", .{ name, @errorName(e) });
+            if (@errorReturnTrace()) |trace| std.debug.dumpErrorReturnTrace(trace);
             failed += 1;
             continue;
         };
