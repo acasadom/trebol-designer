@@ -40,6 +40,20 @@ npx trebol-designer --window
 
 The window is the same designer, and it ends when you close it.
 
+Without Node.js at all, the designer also comes as one executable for your system, with the window inside and
+nothing else to install. Download it from the
+[latest release](https://github.com/acasadom/trebol-designer/releases/latest), unpack it, put
+`trebol-designer` (`trebol-designer.exe` on Windows) in a folder of your `PATH`, and run it in the project's
+folder:
+
+```sh
+trebol-designer            # the project in this folder
+trebol-designer my-app     # or in another one
+```
+
+On macOS, a program downloaded from the web is held until you allow it; `xattr -d com.apple.quarantine
+trebol-designer` lets it run.
+
 ## The parts of the window
 
 ![The designer with the app.trb of Cog & Chain](img/window.png)
