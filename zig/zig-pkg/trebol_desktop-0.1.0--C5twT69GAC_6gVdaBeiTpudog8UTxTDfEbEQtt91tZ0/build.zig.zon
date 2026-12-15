@@ -1,0 +1,19 @@
+.{
+    .name = .trebol_desktop,
+    .version = "0.1.0",
+    .fingerprint = 0xc229ae4ac16d2ef8,
+    .minimum_zig_version = "0.17.0",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "assets.zig",
+        "src",
+        "web",
+        "vendor",
+        "python/native",
+        "python/trebol_desktop/server.js",
+        "python/trebol_desktop/shim.js",
+        "LICENSE",
+        "VERSION",
+    },
+}

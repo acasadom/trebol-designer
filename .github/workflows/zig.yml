@@ -1,0 +1,88 @@
+name: zig
+
+# Builds the designer as one executable on each platform, runs the Zig tests
+# and opens a real window on it (zig build probe). The executable is kept as
+# the artifact designer-<platform>, for release.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+jobs:
+  build:
+    name: executable (${{ matrix.platform }})
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # platform: as Node names it (process.platform-process.arch)
+          - { os: ubuntu-22.04, platform: linux-x64 }
+          - { os: ubuntu-22.04-arm, platform: linux-arm64 }
+          - { os: windows-latest, platform: win32-x64 }
+          - { os: windows-11-arm, platform: win32-arm64 }
+          - { os: macos-15, platform: darwin-arm64, zig_target: aarch64-macos.11.0 }
+          - { os: macos-15-intel, platform: darwin-x64, zig_target: x86_64-macos.11.0 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      # the runtime the window boots comes from the trebol package (node_modules/trebol/dist)
+      - run: npm ci
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev xvfb dbus-x11
+      - name: Build and test
+        working-directory: zig
+        env:
+          ZIG_TARGET: ${{ matrix.zig_target }}
+        run: |
+          # An explicit target does not find the macOS SDK by itself
+          flags=()
+          if [ -n "$ZIG_TARGET" ]; then flags=("-Dtarget=$ZIG_TARGET" "-Dmacos-sdk=$(xcrun --show-sdk-path)"); fi
+          zig build test "${flags[@]}"
+          zig build -Doptimize=ReleaseSafe "${flags[@]}"
+          echo "flags=${flags[*]}" >> "$GITHUB_ENV"
+      - name: The executable asks for no newer glibc than 2.35
+        if: runner.os == 'Linux'
+        run: |
+          newest=$(objdump -T zig/zig-out/bin/trebol-designer | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -1)
+          echo "newest glibc symbol $newest"
+          [ "$(printf '%s\n' 2.35 "$newest" | sort -V | tail -1)" = "2.35" ]
+      - name: The executable runs on macOS 11
+        if: runner.os == 'macOS'
+        run: otool -l zig/zig-out/bin/trebol-designer | grep -A3 LC_BUILD_VERSION | grep 'minos 11.0'
+      - name: A real window on the executable
+        working-directory: zig
+        run: |
+          # shellcheck disable=SC2086 # $flags is meant to split into its options
+          if [ "$RUNNER_OS" = Linux ]; then
+            timeout 300 dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" zig build probe -Doptimize=ReleaseSafe $flags
+          else
+            timeout 300 zig build probe -Doptimize=ReleaseSafe $flags
+          fi
+      - name: The executable, in a folder named after its platform
+        run: |
+          exe=trebol-designer
+          [ "$RUNNER_OS" = Windows ] && exe=trebol-designer.exe
+          mkdir -p "exe/${{ matrix.platform }}"
+          cp "zig/zig-out/bin/$exe" "exe/${{ matrix.platform }}/$exe"
+          ls -l "exe/${{ matrix.platform }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: designer-${{ matrix.platform }}
+          path: exe
+          if-no-files-found: error
