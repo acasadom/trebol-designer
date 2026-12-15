@@ -48,7 +48,7 @@ fn run(arena: std.mem.Allocator, io: Io, spec: std.json.ObjectMap, c: std.json.O
     const folder = spec.get("folder").?.string;
     try tmp.dir.createDirPath(io, folder);
     try tmp.dir.createDirPath(io, "outside");
-    var root_dir = try tmp.dir.openDir(io, folder, .{});
+    var root_dir = try tmp.dir.openDir(io, folder, .{ .iterate = true }); // walked by hasTmp: Windows needs it
     defer root_dir.close(io);
     var outside = try tmp.dir.openDir(io, "outside", .{});
     defer outside.close(io);
