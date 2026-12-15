@@ -72,7 +72,8 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then
             timeout 300 dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" zig build probe -Doptimize=ReleaseSafe $flags
           else
-            timeout 300 zig build probe -Doptimize=ReleaseSafe $flags
+            # macOS has no timeout(1): the job's timeout-minutes bounds it there
+            zig build probe -Doptimize=ReleaseSafe $flags
           fi
       - name: The executable, in a folder named after its platform
         run: |
