@@ -11,8 +11,8 @@ npx trebol-designer my-app     # or in another one
 
 It opens on <http://localhost:5180/> (`--port` picks another). Only this machine reaches it.
 
-`--window` opens it in a native window instead, with no browser and no port: it needs
-[trebol-desktop](https://trebol-lang.com/docs/desktop/06-node.html) installed (`npm install trebol-desktop`).
+`--window` opens it in a native window instead, with no browser and no port: it uses
+[trebol-desktop](https://trebol-lang.com/docs/desktop/06-node.html), which comes with the package.
 
 With nothing to install, the designer comes as one executable per system, the window inside: download it from
 the [latest release](https://github.com/acasadom/trebol-designer/releases/latest) and run

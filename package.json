@@ -1,6 +1,6 @@
 {
   "name": "trebol-designer",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "The visual designer for Trebol: lays out screens with Trebol's faces and writes the Trebol code back, keeping yours as you wrote it.",
   "license": "Apache-2.0",
   "type": "module",
@@ -40,6 +40,9 @@
   },
   "dependencies": {
     "trebol": "^0.12.0"
+  },
+  "optionalDependencies": {
+    "trebol-desktop": "^0.1.0"
   },
   "devDependencies": {
     "@codemirror/commands": "^6.11.1",
