@@ -90,8 +90,10 @@ def list_files(root):
     for dirpath, dirs, names in os.walk(root):
         dirs[:] = [d for d in dirs if not _hidden(d)]
         for n in names:
-            if not _hidden(n) and n.endswith(".trb") and os.path.isfile(os.path.join(dirpath, n)):
-                out.append(os.path.relpath(os.path.join(dirpath, n), root).replace(os.sep, "/"))
+            path = os.path.join(dirpath, n)
+            # links are not listed (a link may lead out of the project), as folders that are links are not walked
+            if not _hidden(n) and n.endswith(".trb") and os.path.isfile(path) and not os.path.islink(path):
+                out.append(os.path.relpath(path, root).replace(os.sep, "/"))
     return sorted(out)
 
 
@@ -115,11 +117,21 @@ def _write_whole(path, text):
         raise
 
 
+class _NotText:
+    """What _read gives for a file that is not UTF-8."""
+
+
+NOT_TEXT = _NotText()
+
+
 def _read(path):
+    """A file's text; None when it cannot be read, NOT_TEXT when it is not UTF-8."""
     try:
-        with open(path, encoding="utf-8", newline="") as f:
-            return f.read()
-    except (OSError, UnicodeDecodeError):
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            return f.read()  # utf-8-sig drops a byte order mark, as the page does
+    except UnicodeDecodeError:
+        return NOT_TEXT
+    except OSError:
         return None
 
 
@@ -178,6 +190,8 @@ def make_app(project):
             return await reply(400, "Not a .trb file of the project.")
         if method == "GET":
             text = await loop.run_in_executor(None, _read, target)
+            if text is NOT_TEXT:
+                return await reply(400, "Not UTF-8 text.")
             if text is None:
                 return await reply(404, "No such file.")
             return await reply(200, text, etag='"%s"' % version_of(text))
@@ -192,12 +206,14 @@ def make_app(project):
             if not m.get("more_body"):
                 break
         try:
-            text = body.decode("utf-8")
+            text = body.decode("utf-8-sig")  # a byte order mark is dropped
         except UnicodeDecodeError:
             return await reply(400, "Not UTF-8 text.")
         base = (query.get("base") or "").strip().lower() or None
         if base is not None:
             now = await loop.run_in_executor(None, _read, target)
+            if now is NOT_TEXT:
+                return await reply(412, "The file changed since it was read.")
             if now is None or version_of(now) != base:
                 more = {} if now is None else {"etag": '"%s"' % version_of(now)}
                 return await reply(412, "The file is gone." if now is None else "The file changed since it was read.", **more)

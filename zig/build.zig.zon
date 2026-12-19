@@ -1,0 +1,13 @@
+.{
+    .name = .trebol_designer,
+    .version = "0.7.0",
+    .fingerprint = 0xf4d9598f8709fc98,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .trebol_desktop = .{
+            .url = "git+https://github.com/acasadom/trebol-desktop#e54586cdc4e939d1dd5cb42bd94caa91497eeffb",
+            .hash = "trebol_desktop-0.1.0--C5twT69GAC_6gVdaBeiTpudog8UTxTDfEbEQtt91tZ0",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+}

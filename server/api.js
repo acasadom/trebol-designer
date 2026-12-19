@@ -44,7 +44,15 @@ const text = (status, body, more = {}) => ({ status, headers: { 'content-type': 
 const json = value => ({ status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(value) });
 const etag = t => ({ etag: `"${versionOf(t)}"` });
 
+// a byte order mark is dropped, on reading and on saving: the page never sees one (fetch text() drops it)
 const fatal = new TextDecoder('utf-8', { fatal: true });
+
+/** A file's text; null when it is not there, false when it is not UTF-8. */
+async function readText(file) {
+  const bytes = await readFile(file).catch(() => null);
+  if (bytes === null) return null;
+  try { return fatal.decode(bytes); } catch { return false; }
+}
 
 /**
  * The answer to one request of the designer, or null when it is not one (another path).
@@ -68,7 +76,8 @@ export async function answer(root, request, { server = false } = {}) {
   const file = await (method === 'GET' ? moduleOf : fileOf)(root, query.get('path'));
   if (file === null) return text(400, 'Not a .trb file of the project.');
   if (method === 'GET') {
-    const now = await readFile(file, 'utf8').catch(() => null);
+    const now = await readText(file);
+    if (now === false) return text(400, 'Not UTF-8 text.');
     return now === null ? text(404, 'No such file.') : text(200, now, etag(now));
   }
   if (method !== 'PUT') return text(405, 'GET or PUT only');
@@ -80,8 +89,9 @@ export async function answer(root, request, { server = false } = {}) {
   // outside is not lost, the designer is told and asks the person
   const base = query.get('base')?.trim().toLowerCase() || null;
   if (base !== null) {
-    const now = await readFile(file, 'utf8').catch(() => null);
+    const now = await readText(file);
     if (now === null) return text(412, 'The file is gone.');
+    if (now === false) return text(412, 'The file changed since it was read.');
     if (versionOf(now) !== base) return text(412, 'The file changed since it was read.', etag(now));
   }
   // a folder or file the server may not write (or a full disk) is said, the server goes on

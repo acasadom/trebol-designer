@@ -14,6 +14,11 @@ It opens on <http://localhost:5180/> (`--port` picks another). Only this machine
 `--window` opens it in a native window instead, with no browser and no port: it needs
 [trebol-desktop](https://trebol-lang.com/docs/desktop/06-node.html) installed (`npm install trebol-desktop`).
 
+With nothing to install, the designer comes as one executable per system, the window inside: download it from
+the [latest release](https://github.com/acasadom/trebol-designer/releases/latest) and run
+`trebol-designer my-app`. It is built from `zig/` (`npm ci`, then `cd zig && zig build`; `zig build probe` opens a
+real window on it).
+
 From Python, the same designer in a window: `pip install trebol-designer`, then `trebol-designer my-app`. That
 package is in `python/` (`python/sync-app.sh` copies `app/` into it before a build).
 

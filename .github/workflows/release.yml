@@ -2,7 +2,9 @@ name: release
 
 # A tag v* stages that version on npm: it is checked here, and becomes
 # public only when a maintainer approves it with 2FA
-# (npm stage approve, or on npmjs.com).
+# (npm stage approve, or on npmjs.com). The same tag makes the GitHub
+# release: its notes are release-notes/<tag>.md, written before the tag,
+# and it carries the designer as one executable per platform.
 
 on:
   push:
@@ -10,12 +12,60 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: The tag is the package's version and has its notes
+        run: |
+          test "${GITHUB_REF_NAME}" = "v$(node -p 'require("./package.json").version')"
+          test "${GITHUB_REF_NAME}" = "v$(sed -n 's/^ *\.version = "\(.*\)",$/\1/p' zig/build.zig.zon)"
+          test -s "release-notes/${GITHUB_REF_NAME}.md"
+  executables:
+    needs: notes
+    uses: ./.github/workflows/zig.yml
+  github:
+    needs: executables
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: designer-*
+          path: exe
+          merge-multiple: true
+      - name: Archives
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir dist
+          for dir in exe/*/; do
+            platform=$(basename "$dir")
+            name="trebol-designer-$version-$platform"
+            mkdir "$name"
+            cp "$dir"/* README.md LICENSE "$name/"
+            chmod +x "$name"/trebol-designer* || true
+            case "$platform" in
+              linux-*) tar -czf "dist/$name.tar.gz" "$name" ;;
+              *) zip -qr "dist/$name.zip" "$name" ;;
+            esac
+          done
+          cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file "release-notes/$GITHUB_REF_NAME.md"
   stage:
+    needs: notes
     runs-on: ubuntu-latest
     environment: npm
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

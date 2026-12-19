@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python/sync-app.sh
-      - run: python python/tests/test_files.py
+      - run: python python/tests/test_files.py && python python/tests/test_conformance.py
       - name: The wheel builds and its metadata is good
         run: |
           python -m pip install --quiet build twine
