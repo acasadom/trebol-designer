@@ -31,10 +31,9 @@ another folder, and `--port 5190` picks another port. Only your own computer rea
 press Ctrl+C in the terminal.
 
 To have it in a window of its own instead, with no browser and no port, add `--window`. The window comes from
-[Trebol Desktop](../desktop/01-a-window.md), which you install once next to it:
+[Trebol Desktop](../desktop/01-a-window.md), which installs with the designer:
 
 ```sh
-npm install trebol-desktop
 npx trebol-designer --window
 ```
 

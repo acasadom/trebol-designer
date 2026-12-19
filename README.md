@@ -4,6 +4,8 @@ The visual designer for [Trebol](https://trebol-lang.com/). It opens the screens
 change them by hand or with the mouse, and writes the code back: only what you changed, with your comments,
 spacing and order kept as you wrote them.
 
+![The designer: structure, preview, code and properties of a Trebol screen](https://raw.githubusercontent.com/acasadom/trebol-designer/main/docs/designer/img/screen.png)
+
 ```sh
 npx trebol-designer            # the project in this folder
 npx trebol-designer my-app     # or in another one
@@ -11,8 +13,8 @@ npx trebol-designer my-app     # or in another one
 
 It opens on <http://localhost:5180/> (`--port` picks another). Only this machine reaches it.
 
-`--window` opens it in a native window instead, with no browser and no port: it needs
-[trebol-desktop](https://trebol-lang.com/docs/desktop/06-node.html) installed (`npm install trebol-desktop`).
+`--window` opens it in a native window instead, with no browser and no port: it uses
+[trebol-desktop](https://trebol-lang.com/docs/desktop/06-node.html), which comes with the package.
 
 With nothing to install, the designer comes as one executable per system, the window inside: download it from
 the [latest release](https://github.com/acasadom/trebol-designer/releases/latest) and run
