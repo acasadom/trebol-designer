@@ -3,6 +3,8 @@
 The visual designer of [Trebol](https://trebol-lang.com/), in a native window. It lays out the screens of a Trebol
 project with the mouse and writes the code back as you would write it.
 
+![The designer: structure, preview, code and properties of a Trebol screen](https://raw.githubusercontent.com/acasadom/trebol-designer/main/docs/designer/img/screen.png)
+
     pip install trebol-designer
     trebol-designer path/to/project
 

@@ -4,6 +4,8 @@ The visual designer for [Trebol](https://trebol-lang.com/). It opens the screens
 change them by hand or with the mouse, and writes the code back: only what you changed, with your comments,
 spacing and order kept as you wrote them.
 
+![The designer: structure, preview, code and properties of a Trebol screen](https://raw.githubusercontent.com/acasadom/trebol-designer/main/docs/designer/img/screen.png)
+
 ```sh
 npx trebol-designer            # the project in this folder
 npx trebol-designer my-app     # or in another one
