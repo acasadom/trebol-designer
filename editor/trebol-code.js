@@ -152,7 +152,8 @@ class TrebolCode extends HTMLElement {
         StreamLanguage.define(trebolMode(this.#words)), syntaxHighlighting(highlight),
         this.constructor.small ? smallTheme : theme, markField,
         keymap.of([...undoKeys, indentWithTab, ...defaultKeymap, ...searchKeymap]),
-        EditorView.contentAttributes.of({ 'aria-label': this.getAttribute('aria-label') ?? 'Code' }),
+        // tabindex 0: the box that scrolls is reached with Tab (axe counts an explicit tabindex only)
+        EditorView.contentAttributes.of({ 'aria-label': this.getAttribute('aria-label') ?? 'Code', tabindex: '0' }),
         EditorView.updateListener.of(u => this.#update(u)),
       ],
     });
