@@ -16,6 +16,10 @@ spacing and order stay as you wrote them, and nothing outside the views is touch
 Choose **Split** to see the code beside the preview, or **Code** to give it the whole middle. Type as in any
 editor: the structure, the preview and the properties follow as you type.
 
+Tab indents the line and Shift+Tab takes the indent back, so Tab does not leave the code. To leave it with the
+keyboard, press Esc and then Tab, or Esc and Shift+Tab to go back. The code of a property in the properties
+works the same way.
+
 Putting the cursor in a face chooses it: the innermost face written around the cursor. With the cursor in a field
 of a form, the field is chosen, not the form.
 
